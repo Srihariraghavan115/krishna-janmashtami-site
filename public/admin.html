@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="container"><a class="btn secondary" href="/">← Home</a><strong>Admin</strong></header>
+<div class="container">
+  <p class="notice">Reload will ask for username/password. Default: <code>admin / changeme</code>.</p>
+  <div id="root"></div>
+</div>
+<script>
+async function load(){const r=await fetch('/api/admin/orders'); if(r.status===401){document.getElementById('root').innerHTML='<p>Reload and enter credentials.</p>'; return;}
+  const o=await r.json(); let h=['<table><thead><tr><th>Created</th><th>ID</th><th>Customer</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>'];
+  for(const e of o){h.push(`<tr><td>${new Date(e.createdAt).toLocaleString()}</td><td>${e.orderId}</td>
+  <td>${e.customer?.name||''}<br><small class="muted">${e.customer?.email||''} ${e.customer?.phone||''}</small></td>
+  <td>₹ ${(e.amountPaise/100).toFixed(2)}</td><td>${e.paymentMethod} / ${e.paymentStatus}</td>
+  <td><span class="status">${e.status}</span></td>
+  <td>${['placed','preparing','ready','completed','cancelled'].map(s=>`<button onclick="setStatus('${e.orderId}','${s}')" class="btn ${s==='ready'?'':'secondary'}" style="margin:2px">${s}</button>`).join('')}</td></tr>`);}
+  h.push('</tbody></table>'); document.getElementById('root').innerHTML=h.join('');
+}
+async function setStatus(id, status){const r=await fetch('/api/admin/order/'+id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}); if(r.ok) load(); else alert('Failed');}
+load();
+</script>
+</body></html>

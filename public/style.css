@@ -1,0 +1,12 @@
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#fffdf6;color:#222}
+header{position:sticky;top:0;background:#fffdfa;border-bottom:1px solid #f2e6a7;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand h1{margin:0;font-size:20px}.brand small{color:#8a6d00}.container{max-width:980px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}.card{border:1px solid #f2e6a7;border-radius:10px;padding:12px;background:#fff}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+button{padding:10px 14px;border:none;border-radius:6px;cursor:pointer}.btn{background:#111;color:#fff}.btn.secondary{background:#f5f0c8;color:#111}
+.cart{position:fixed;bottom:16px;right:16px;background:#111;color:#fff;padding:12px 16px;border-radius:999px;text-decoration:none}
+input,select{padding:10px;border:1px solid #e8dd9e;border-radius:6px;width:100%;background:#fffef6}label{font-size:14px;color:#444}
+hr{border:none;border-top:1px solid #f2e6a7;margin:16px 0}.muted{color:#777}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #f2e6a7;text-align:left}
+.status{padding:6px 10px;border-radius:999px;background:#fff2a8;display:inline-block}.notice{background:#fff7d1;border:1px solid #ffe08a;padding:10px;border-radius:6px}
+.badge{background:#ffe08a;padding:3px 8px;border-radius:20px}footer{border-top:1px solid #f2e6a7;background:#fffdfa;padding:16px;text-align:center;color:#8a6d00}
+a{color:inherit}

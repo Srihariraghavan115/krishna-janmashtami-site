@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Order</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="container"><a class="btn secondary" href="/">← Home</a><strong>Order Status</strong></header>
+<div class="container">
+  <div id="order"></div><div id="live" class="notice" style="margin-top:16px;"></div><div id="pay-actions"></div>
+</div>
+<script src="/shared.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+async function load(){const r=await fetch('/api/order/'+id);const o=await r.json();
+  if(o.error){document.getElementById('order').innerHTML='<p>Order not found.</p>';return;}
+  const items=o.items.map(i=>`<li>${i.qty} × ${i.name}</li>`).join('');
+  document.getElementById('order').innerHTML=`<h3>Order ${o.orderId}</h3>
+  <p><strong>Amount:</strong> ₹ ${(o.amountPaise/100).toFixed(2)} — <strong>Payment:</strong> ${o.paymentMethod} / ${o.paymentStatus}</p>
+  <p><strong>Status:</strong> <span class="status" id="st">${o.status}</span></p>
+  <details><summary>Items</summary><ul>${items}</ul></details>`;
+  const pay=document.getElementById('pay-actions');
+  if(o.paymentMethod==='UPI_QR' && o.paymentStatus!=='paid'){pay.innerHTML='<button class="btn" id="paidBtn">I\'ve Paid</button> <small class="muted">Click after UPI payment.</small>';
+    document.getElementById('paidBtn').onclick=async()=>{const x=await fetch('/api/order/'+id+'/confirm-payment',{method:'POST'});const y=await x.json();if(y.ok) load();};}
+  else pay.innerHTML='';
+}
+load();
+const es=new EventSource('/api/order/'+id+'/stream');
+es.onmessage=(m)=>{const {status,paymentStatus}=JSON.parse(m.data);document.getElementById('st').textContent=status;
+  const live=document.getElementById('live'); if(status==='ready'){live.innerHTML='<strong>🎉 Your order is READY! Please collect it.</strong>';} else {live.textContent='Live: status '+status+', payment '+paymentStatus;}
+};
+</script>
+</body></html>

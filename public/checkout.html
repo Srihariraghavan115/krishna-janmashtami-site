@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="container"><a class="btn secondary" href="/">← Back</a><strong>Checkout</strong></header>
+<div class="container">
+  <div id="cart-view"></div><hr>
+  <div class="grid" style="grid-template-columns: 1fr 1fr;">
+    <div>
+      <h3>Customer Info</h3>
+      <div class="flex"><label style="width:100%">Name <input id="name" placeholder="Your name"></label></div>
+      <div class="flex"><label style="width:100%">Email <input id="email" type="email" placeholder="you@example.com"></label></div>
+      <div class="flex"><label style="width:100%">Phone <input id="phone" type="tel" placeholder="+91XXXXXXXXXX"></label></div>
+      <small class="muted">We’ll notify you when your order is ready.</small>
+    </div>
+    <div>
+      <h3>Payment</h3>
+      <label><input type="radio" name="pm" value="UPI_QR" checked> Scan & Pay (UPI/PhonePe/GPay)</label><br>
+      <label><input type="radio" name="pm" value="COD"> Pay on Delivery</label>
+      <p id="upi-box" class="notice" style="margin-top:10px;">
+        <strong>Scan to pay:</strong><br>
+        <img src="/img/upi-qr.jpg" alt="UPI QR" style="width:220px;border:1px solid #e1e1e1;border-radius:8px"><br>
+        <small>UPI ID: <code id="upi-id">loading…</code></small>
+      </p>
+      <button class="btn" id="place-order">Place Order</button>
+      <p class="muted"><small>If you chose UPI, complete payment, then click "I've Paid" on the next page.</small></p>
+    </div>
+  </div>
+</div>
+<script src="/shared.js"></script>
+<script>
+renderCart('cart-view');
+let meta=null;fetch('/api/meta').then(r=>r.json()).then(m=>{meta=m;document.getElementById('upi-id').textContent=m.upiId;});
+document.querySelectorAll('input[name=pm]').forEach(r=>r.addEventListener('change',()=>{
+  document.getElementById('upi-box').style.display = (document.querySelector('input[name=pm]:checked').value==='UPI_QR')?'block':'none';
+}));
+document.getElementById('place-order').onclick=async()=>{
+  const paymentMethod=document.querySelector('input[name=pm]:checked').value;
+  const payload={ customer:{name:document.getElementById('name').value,email:document.getElementById('email').value,phone:document.getElementById('phone').value},
+    items:getCart().map(i=>({id:i.id,qty:i.qty})), paymentMethod };
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json(); if(d.error) return alert(d.error); clearCart(); location.href='/order.html?id='+d.orderId;
+};
+</script>
+</body></html>

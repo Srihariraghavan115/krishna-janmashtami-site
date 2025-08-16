@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krishna Janmashtami Sweets and Snacks</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="container">
+  <div class="brand"><h1>🪔 Krishna Janmashtami Sweets and Snacks</h1><small>Sri Krishna Janmashtami Bhakshanam</small></div>
+  <nav><a class="btn secondary" href="/admin.html">Admin</a></nav>
+</header>
+<div class="container">
+  <div class="notice"><strong>How to pay:</strong> Scan our UPI QR at checkout or choose Pay on Delivery.</div>
+  <h2>Menu</h2>
+  <h3>Snacks <span class="badge">savory</span></h3><div id="snacks" class="grid"></div>
+  <h3 style="margin-top:20px;">Sweets <span class="badge">mithai</span></h3><div id="sweets" class="grid"></div>
+</div>
+<a class="cart" href="/checkout.html">🛒 <span id="cart-count">0</span></a>
+<footer>© <span id="year"></span> Krishna Janmashtami Sweets and Snacks • <a href="order.html">Track order</a></footer>
+<script src="/shared.js"></script>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+async function loadMenu(){const r=await fetch('/api/menu');const items=await r.json();const a=document.getElementById('snacks'),b=document.getElementById('sweets');for(const i of items){const c=document.createElement('div');c.className='card';c.innerHTML=`
+<img src="${i.image}" alt="${i.name}"><h3>${i.name}</h3>
+<p><strong>₹ ${(i.pricePaise/100).toFixed(2)}</strong> <small class="muted">per ${i.unit}</small></p>
+<div class="flex"><label>Qty <input type="number" min="1" value="1" id="qty-${i._id}" style="width:80px"></label>
+<button class="btn" onclick="addToCart('${i._id}')">Add</button></div>`;(i.category==='Snacks'?a:b).appendChild(c);}}
+loadMenu();
+</script>
+</body></html>
